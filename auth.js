@@ -1,4 +1,4 @@
-import { sb, rpc, friendly, configured } from './api.js';
+import { sb, rpc, friendly, configured, toEmail, USER_RE } from './api.js';
 import { esc, $, seal, sprig, flourish, toast } from './ui.js';
 import { S } from './state.js';
 
@@ -18,28 +18,26 @@ export async function showLogin(notice, mode = 'login') {
   try { const pb = await rpc('public_settings'); if (pb && pb.name) { b = pb; S.branding = pb; } } catch (e) { /* branding is optional here */ }
   document.title = b.short || b.name;
   const prefill = new URLSearchParams(location.search).get('invite') || '';
-  frame(`<nav class="tabs" role="tablist"><a role="tab" data-mode="login">Sign in</a><a role="tab" data-mode="register">Join with invitation</a><a role="tab" data-mode="forgot">Forgot password</a></nav>
+  frame(`<nav class="tabs" role="tablist"><a role="tab" data-mode="login">Sign in</a><a role="tab" data-mode="register">Join with invitation</a><a role="tab" data-mode="forgot">Forgot password?</a></nav>
     <div id="msg" role="alert">${notice ? `<div class="msg">${esc(notice)}</div>` : ''}</div><div id="form"></div>`, b);
   const forms = {
-    login: `<form id="f" class="stack"><label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
+    login: `<form id="f" class="stack"><label class="field"><span>Username</span><input type="text" name="username" autocomplete="username" autocapitalize="none" required></label>
       <label class="field"><span>Password</span><input type="password" name="password" autocomplete="current-password" required></label>
       <button class="btn" style="width:100%;justify-content:center">Sign in</button></form>`,
     register: `<form id="f" class="stack"><p class="small muted">Registration is by invitation only. Enter the code a member of staff gave you.</p>
       <label class="field"><span>Invitation code</span><input type="text" name="code" value="${esc(prefill)}" autocomplete="off" required maxlength="20"><small id="inv"></small></label>
       <label class="field"><span>Character name (in-character)</span><input type="text" name="cname" required minlength="2" maxlength="80"></label>
-      <label class="field"><span>Email (out-of-character, used only to sign in and recover your password)</span><input type="email" name="email" autocomplete="email" required></label>
+      <label class="field"><span>Choose a username (for signing in)</span><input type="text" name="username" autocomplete="username" autocapitalize="none" required minlength="3" maxlength="30"><small>3 to 30 letters, numbers, dots, dashes or underscores. No email needed.</small></label>
       <label class="field"><span>Password</span><input type="password" name="password" autocomplete="new-password" required minlength="10"><small>At least 10 characters.</small></label>
-      <p class="small muted">Do not enter real-world medical information anywhere in this system. Everything here is fictional roleplay.</p>
+      <p class="small muted">Write your password down somewhere safe: there is no email recovery. Do not enter real-world medical or personal information. Everything here is fictional roleplay.</p>
       <button class="btn" style="width:100%;justify-content:center">Create account</button></form>`,
-    forgot: `<form id="f" class="stack"><p class="small muted">We will email you a link to choose a new password.</p>
-      <label class="field"><span>Email</span><input type="email" name="email" autocomplete="username" required></label>
-      <button class="btn" style="width:100%;justify-content:center">Send reset link</button></form>`,
+    forgot: `<div class="stack"><p>There is no email reset, because nobody signs up with a real email.</p><p>Ask the owner of the system to reset your password. Once you are signed in you can change it yourself under <b>My account</b>.</p></div>`,
   };
   const msg = (t, cls = 'err') => { $('#msg').innerHTML = t ? `<div class="msg ${cls}">${esc(t)}</div>` : ''; };
   function draw(m) {
     $('#form').innerHTML = forms[m];
     document.querySelectorAll('.tabs a').forEach((a) => { a.classList.toggle('on', a.dataset.mode === m); a.tabIndex = 0; });
-    const f = $('#f'); const first = f.querySelector('input'); first && first.focus();
+    if (m === 'forgot') return; const f = $('#f'); const first = f.querySelector('input'); first && first.focus();
     if (m === 'register') {
       const code = f.elements.code; let t;
       const check = async () => { const v = code.value.trim(); if (v.length < 6) { $('#inv').textContent = ''; return; }
@@ -50,15 +48,15 @@ export async function showLogin(notice, mode = 'login') {
       e.preventDefault(); const d = Object.fromEntries(new FormData(f)); const btn = f.querySelector('button'); btn.disabled = true; msg('');
       try {
         if (m === 'login') {
-          const { error } = await sb.auth.signInWithPassword({ email: d.email.trim(), password: d.password });
+          const { error } = await sb.auth.signInWithPassword({ email: toEmail(d.username), password: d.password });
           if (error) throw error; /* main.js reacts to the session */
         } else if (m === 'register') {
-          const { data, error } = await sb.auth.signUp({ email: d.email.trim(), password: d.password, options: { data: { invite_code: d.code.trim(), character_name: d.cname.trim() } } });
+          const uname = d.username.trim().toLowerCase(); if (!USER_RE.test(uname)) throw new Error('That username is not allowed. Use 3 to 30 letters, numbers, dots, dashes or underscores.');
+          const { data, error } = await sb.auth.signUp({ email: toEmail(uname), password: d.password, options: { data: { invite_code: d.code.trim(), character_name: d.cname.trim() } } });
           if (error) throw error;
-          if (!data.session) { msg('Account created. Please check your email to confirm it, then sign in. If approval is required, a member of staff will approve you.', 'ok'); f.reset(); }
+          if (!data.session) { msg('Account created. You can now sign in. If approval is required, a member of staff must approve you first.', 'ok'); f.reset(); }
         } else {
-          const { error } = await sb.auth.resetPasswordForEmail(d.email.trim(), { redirectTo: location.origin + location.pathname });
-          if (error) throw error; msg('If that email is registered, a reset link is on its way.', 'ok');
+          /* no email reset */
         }
       } catch (err) { msg(friendly(err)); }
       btn.disabled = false;

@@ -27,3 +27,8 @@ export async function uploadPortrait(personnelId, file) {
   if (error) throw new Error(friendly(error));
   return path;
 }
+
+// People sign in with a USERNAME, not a real email. Behind the scenes it becomes a made-up address that can never receive mail.
+export const USER_RE = /^[a-z0-9._-]{3,30}$/;
+export const toEmail = (u) => String(u || '').trim().toLowerCase() + '@mdt.invalid';
+export const fromEmail = (e) => String(e || '').replace(/@mdt\.invalid$/, '');
