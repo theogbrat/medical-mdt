@@ -1,6 +1,6 @@
-import { sb, rpc, friendly, configured, toEmail, USER_RE } from './api.js';
-import { esc, $, seal, sprig, flourish, toast } from './ui.js';
-import { S } from './state.js';
+import { sb, rpc, friendly, configured, toEmail, USER_RE } from './api.js?v=2';
+import { esc, $, seal, sprig, flourish, toast } from './ui.js?v=2';
+import { S } from './state.js?v=2';
 
 const app = () => $('#app');
 function frame(inner, b) {

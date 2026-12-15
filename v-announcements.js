@@ -1,7 +1,7 @@
-import { sb, rpc, run } from './api.js';
-import { S, can, deptById } from './state.js';
-import { esc, $, $$, nl2br, ago, toast, modal, emptyArt } from './ui.js';
-import { route } from './bus.js';
+import { sb, rpc, run } from './api.js?v=2';
+import { S, can, deptById } from './state.js?v=2';
+import { esc, $, $$, nl2br, ago, toast, modal, emptyArt } from './ui.js?v=2';
+import { route } from './bus.js?v=2';
 
 export async function viewAnnouncements() {
   const [anns, reads] = await Promise.all([run(sb.from('announcements').select('*').order('pinned', { ascending: false }).order('created_at', { ascending: false }).limit(100)), run(sb.from('announcement_reads').select('announcement_id').eq('personnel_id', S.me.id))]);

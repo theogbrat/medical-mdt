@@ -1,8 +1,8 @@
-import { sb, rpc, run, uploadPortrait } from './api.js';
-import { S, can, rankById, deptsOf, person, portrait, rankInScope, myLevel } from './state.js';
-import { esc, $, $$, nl2br, fmtDate, fmtDT, ago, avatar, toast, modal, confirmDialog, emptyArt } from './ui.js';
-import { refresh, route } from './bus.js';
-import { rankBadge } from './v-dashboard.js';
+import { sb, rpc, run, uploadPortrait } from './api.js?v=2';
+import { S, can, rankById, deptsOf, person, portrait, rankInScope, myLevel } from './state.js?v=2';
+import { esc, $, $$, nl2br, fmtDate, fmtDT, ago, avatar, toast, modal, confirmDialog, emptyArt } from './ui.js?v=2';
+import { refresh, route } from './bus.js?v=2';
+import { rankBadge } from './v-dashboard.js?v=2';
 
 const STATUS = { active: 'Active', on_leave: 'On leave', suspended: 'Suspended', dismissed: 'Dismissed', retired: 'Retired', applicant: 'Applicant' };
 const HIST = { recruitment: ['🚪', 'Joined'], promotion: ['⬆️', 'Promoted'], demotion: ['⬇️', 'Rank changed'], transfer: ['🔀', 'Assigned'], commendation: ['🏅', 'Commendation'], qualification: ['📜', 'Qualification'], warning: ['⚠️', 'Warning'], suspension: ['⛔', 'Suspended'], dismissal: ['✖', 'Dismissed'], reinstatement: ['↩️', 'Reinstated'], note: ['📝', 'Note'] };

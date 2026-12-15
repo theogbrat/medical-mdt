@@ -1,8 +1,8 @@
-import { sb, rpc, run } from './api.js';
-import { S, can, rankById, deptsOf, person, portrait } from './state.js';
-import { esc, $, $$, nl2br, fmtDur, ago, fmtDT, avatar, toast, modal, closeAllDialogs, emptyArt, safeColor, flourish } from './ui.js';
-import { track, route, refresh } from './bus.js';
-import { savePrefs } from './state.js';
+import { sb, rpc, run } from './api.js?v=2';
+import { S, can, rankById, deptsOf, person, portrait } from './state.js?v=2';
+import { esc, $, $$, nl2br, fmtDur, ago, fmtDT, avatar, toast, modal, closeAllDialogs, emptyArt, safeColor, flourish } from './ui.js?v=2';
+import { track, route, refresh } from './bus.js?v=2';
+import { savePrefs } from './state.js?v=2';
 
 const WIDGETS = [['duty', 'Duty and clock'], ['onduty', 'Personnel on duty'], ['announce', 'Announcements'], ['approvals', 'Pending approvals'], ['activity', 'Recent activity'], ['actions', 'Quick actions']];
 const PUBLIC_KINDS = ['recruitment', 'promotion', 'demotion', 'transfer', 'commendation', 'qualification'];

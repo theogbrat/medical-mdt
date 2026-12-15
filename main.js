@@ -1,13 +1,13 @@
-import { sb, rpc, run, configured, uploadPortrait } from './api.js';
-import { S, can, canAny, loadAccount, loadCore, savePrefs, portrait } from './state.js';
-import { esc, $, $$, seal, modal, closeAllDialogs, toast, avatar } from './ui.js';
-import * as auth from './auth.js';
-import { setHooks, track, clearTimers } from './bus.js';
-import { viewDashboard } from './v-dashboard.js';
-import { viewDirectory, viewProfile } from './v-personnel.js';
-import { viewAnnouncements } from './v-announcements.js';
-import { viewAdmin } from './v-admin.js';
-import { viewAccount } from './v-account.js';
+import { sb, rpc, run, configured, uploadPortrait } from './api.js?v=2';
+import { S, can, canAny, loadAccount, loadCore, savePrefs, portrait } from './state.js?v=2';
+import { esc, $, $$, seal, modal, closeAllDialogs, toast, avatar } from './ui.js?v=2';
+import * as auth from './auth.js?v=2';
+import { setHooks, track, clearTimers } from './bus.js?v=2';
+import { viewDashboard } from './v-dashboard.js?v=2';
+import { viewDirectory, viewProfile } from './v-personnel.js?v=2';
+import { viewAnnouncements } from './v-announcements.js?v=2';
+import { viewAdmin } from './v-admin.js?v=2';
+import { viewAccount } from './v-account.js?v=2';
 
 let currentUid = null, entering = false, idleT = null, shellUp = false, pendingBadge = 0;
 
