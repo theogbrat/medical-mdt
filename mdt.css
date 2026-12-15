@@ -192,3 +192,20 @@ html, body, h1, h2, h3, .stat b, #dutytimer { font-variant-numeric: lining-nums;
 .person small { display: block }
 .field.grow { flex: 1 1 260px; min-width: 220px }
 @media (max-width: 600px) { .topbar .search kbd { display: none } .topbar .search span:nth-child(2) { white-space: nowrap; overflow: hidden; text-overflow: ellipsis } .topbar .search { min-width: 0; flex: 1 }}
+
+/* ---- Phase two: wards, calls, patient details ---- */
+.beds { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: .5rem; margin-top: .6rem }
+.bed { display: flex; flex-direction: column; gap: .15rem; padding: .5rem .6rem; border: 1px solid var(--m-line); border-radius: var(--m-radius); background: var(--m-paper); color: var(--m-ink); text-decoration: none; font: inherit; text-align: left; min-height: 3.6rem }
+.bed b { font-family: var(--m-serif); font-size: 1.05rem }
+.bed span { font-size: .85rem; overflow-wrap: anywhere }
+.bed.free { border-style: dashed; color: var(--m-muted, var(--m-ink)) }
+button.bed.free { cursor: pointer }
+button.bed.free:hover { background: var(--m-paper-2); border-style: solid }
+.bed.taken { border-color: var(--m-brass); background: var(--m-paper-2) }
+.call { border-left: 5px solid var(--m-line) }
+.call.critical { border-left-color: #b3261e }
+.call.high { border-left-color: #c2562b }
+.call.medium { border-left-color: var(--m-brass) }
+.kv { display: grid; grid-template-columns: max-content 1fr; gap: .25rem 1rem; margin: .8rem 0 }
+.kv dt { font-weight: 600 }
+.kv dd { margin: 0 }

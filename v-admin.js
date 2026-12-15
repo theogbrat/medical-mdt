@@ -1,8 +1,8 @@
-import { sb, rpc, run, fromEmail } from './api.js?v=2';
-import { S, can, canAny, rankById, person, myLevel, effective, rankInScope } from './state.js?v=2';
-import { esc, $, $$, fmtDT, fmtDate, ago, toast, modal, confirmDialog, emptyArt, safeColor } from './ui.js?v=2';
-import { ACTIONS, RESOURCES, LIVE, permLabel } from './perms.js?v=2';
-import { route, refresh, reloadCore } from './bus.js?v=2';
+import { sb, rpc, run, fromEmail } from './api.js?v=3';
+import { S, can, canAny, rankById, person, myLevel, effective, rankInScope } from './state.js?v=3';
+import { esc, $, $$, fmtDT, fmtDate, ago, toast, modal, confirmDialog, emptyArt, safeColor } from './ui.js?v=3';
+import { ACTIONS, RESOURCES, LIVE, permLabel } from './perms.js?v=3';
+import { route, refresh, reloadCore } from './bus.js?v=3';
 
 const TABS = () => [
   ['overview', 'Overview', can('settings.view')], ['settings', 'Settings', can('settings.admin')], ['departments', 'Departments', can('departments.admin')],

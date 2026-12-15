@@ -1,15 +1,19 @@
-import { sb, rpc, run, configured, uploadPortrait } from './api.js?v=2';
-import { S, can, canAny, loadAccount, loadCore, savePrefs, portrait } from './state.js?v=2';
-import { esc, $, $$, seal, modal, closeAllDialogs, toast, avatar } from './ui.js?v=2';
-import * as auth from './auth.js?v=2';
-import { setHooks, track, clearTimers } from './bus.js?v=2';
-import { viewDashboard } from './v-dashboard.js?v=2';
-import { viewDirectory, viewProfile } from './v-personnel.js?v=2';
-import { viewAnnouncements } from './v-announcements.js?v=2';
-import { viewAdmin } from './v-admin.js?v=2';
-import { viewAccount } from './v-account.js?v=2';
+import { sb, rpc, run, configured, uploadPortrait } from './api.js?v=3';
+import { S, can, canAny, loadAccount, loadCore, savePrefs, portrait } from './state.js?v=3';
+import { esc, $, $$, seal, modal, closeAllDialogs, toast, avatar } from './ui.js?v=3';
+import * as auth from './auth.js?v=3';
+import { setHooks, track, clearTimers } from './bus.js?v=3';
+import { viewDashboard } from './v-dashboard.js?v=3';
+import { viewDirectory, viewProfile } from './v-personnel.js?v=3';
+import { viewAnnouncements } from './v-announcements.js?v=3';
+import { viewAdmin } from './v-admin.js?v=3';
+import { viewAccount } from './v-account.js?v=3';
+import { viewPatients, viewPatient } from './v-patients.js?v=3';
+import { viewWards } from './v-wards.js?v=3';
+import { viewDispatch } from './v-dispatch.js?v=3';
+import { viewRoster } from './v-roster.js?v=3';
 
-let currentUid = null, entering = false, idleT = null, shellUp = false, pendingBadge = 0;
+let currentUid = null, entering = false, idleT = null, shellUp = false, pendingBadge = 0, callBadge = 0;
 
 function applyTheme(t) { document.documentElement.dataset.theme = t === 'dark' ? 'dark' : 'light'; try { localStorage.setItem('mdt-theme', t); } catch (e) { /* cosmetic */ } }
 function applyAnim(on) { document.documentElement.dataset.anim = on ? 'on' : 'off'; }
@@ -62,6 +66,10 @@ function startIdle() {
 const NAV = () => [
   { r: 'dashboard', i: '🏛', l: 'Dashboard', show: true },
   { r: 'personnel', i: '👥', l: 'Personnel', show: true },
+  { r: 'patients', i: '🩺', l: 'Patients', show: can('patients.view') },
+  { r: 'wards', i: '🛏', l: 'Wards', show: can('wards.view') },
+  { r: 'dispatch', i: '🚨', l: 'Emergency calls', show: can('dispatch.view'), badge: callBadge },
+  { r: 'roster', i: '🗓', l: 'Duty roster', show: true },
   { r: 'announcements', i: '📜', l: 'Announcements', show: true },
   { r: 'admin', i: '⚙️', l: 'Administration', show: canAny('settings.view', 'settings.admin', 'ranks.view', 'ranks.admin', 'departments.admin', 'users.view', 'recruitment.view', 'audit.view'), badge: pendingBadge },
   { r: 'account', i: '🪪', l: 'My account', show: true },
@@ -94,14 +102,19 @@ async function signOut() { try { await rpc('log_event', { act: 'auth.logout' });
 /* ---------------- router ---------------- */
 const ROUTES = {
   dashboard: () => viewDashboard(), personnel: (a) => (a[0] ? viewProfile(a[0]) : viewDirectory()),
+  patients: (a) => (a[0] ? viewPatient(a[0]) : viewPatients()), wards: () => viewWards(), dispatch: () => viewDispatch(), roster: () => viewRoster(),
   announcements: () => viewAnnouncements(), admin: (a) => viewAdmin(a[0]), account: () => viewAccount(),
 };
 let routeN = 0;
+async function refreshCalls() {
+  if (!can('dispatch.view')) return;
+  try { const n = (await run(sb.from('dispatch_calls').select('id').eq('status', 'open'))).length; if (n !== callBadge) { callBadge = n; drawNav(); } } catch (e) { /* badge is optional */ }
+}
 async function route() {
   if (!shellUp || !S.me) return;
   const parts = location.hash.replace(/^#\/?/, '').split('/'); const name = parts[0] || 'dashboard';
   if (!location.hash) { history.replaceState(null, '', '#/dashboard'); }
-  clearTimers(); drawNav();
+  clearTimers(); drawNav(); refreshCalls();
   const el = $('#content'); const n = ++routeN;
   el.innerHTML = '<div class="skeleton" style="height:140px" aria-busy="true"></div>';
   try {
@@ -134,7 +147,7 @@ function openHelp() {
   modal(`<h2>Keyboard shortcuts</h2><table><tbody>
    <tr><td><kbd>Ctrl</kbd> <kbd>K</kbd> or <kbd>/</kbd></td><td>Search</td></tr><tr><td><kbd>g</kbd> then <kbd>d</kbd></td><td>Dashboard</td></tr>
    <tr><td><kbd>g</kbd> then <kbd>p</kbd></td><td>Personnel</td></tr><tr><td><kbd>g</kbd> then <kbd>a</kbd></td><td>Announcements</td></tr>
-   <tr><td><kbd>g</kbd> then <kbd>m</kbd></td><td>Administration</td></tr><tr><td><kbd>c</kbd></td><td>Clock in or out (on the dashboard)</td></tr>
+   <tr><td><kbd>g</kbd> then <kbd>t</kbd></td><td>Patients</td></tr><tr><td><kbd>g</kbd> then <kbd>w</kbd></td><td>Wards</td></tr><tr><td><kbd>g</kbd> then <kbd>e</kbd></td><td>Emergency calls</td></tr><tr><td><kbd>g</kbd> then <kbd>r</kbd></td><td>Duty roster</td></tr><tr><td><kbd>g</kbd> then <kbd>m</kbd></td><td>Administration</td></tr><tr><td><kbd>c</kbd></td><td>Clock in or out (on the dashboard)</td></tr>
    <tr><td><kbd>?</kbd></td><td>This list</td></tr><tr><td><kbd>Esc</kbd></td><td>Close a window</td></tr></tbody></table><div class="row end"><button class="btn" data-close>Close</button></div>`, { label: 'Keyboard shortcuts' })
     .el.addEventListener('click', (e) => { if (e.target.dataset.close !== undefined) closeAllDialogs(); });
 }
@@ -146,7 +159,7 @@ window.addEventListener('keydown', (e) => {
   if (typing || e.ctrlKey || e.altKey || document.querySelector('.scrim')) return;
   if (e.key === '/') { e.preventDefault(); openSearch(); return; }
   if (e.key === '?') { openHelp(); return; }
-  if (gPending) { gPending = false; const m = { d: 'dashboard', p: 'personnel', a: 'announcements', m: 'admin', u: 'account' }[e.key]; if (m && NAV().some((n) => n.r === m)) location.hash = '#/' + m; return; }
+  if (gPending) { gPending = false; const m = { d: 'dashboard', p: 'personnel', a: 'announcements', m: 'admin', u: 'account', t: 'patients', w: 'wards', e: 'dispatch', r: 'roster' }[e.key]; if (m && NAV().some((n) => n.r === m)) location.hash = '#/' + m; return; }
   if (e.key === 'g') { gPending = true; setTimeout(() => { gPending = false; }, 1200); }
   if (e.key === 'c') { const b = $('#clockbtn'); if (b) b.click(); }
 });

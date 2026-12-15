@@ -1,4 +1,4 @@
-import { sb, rpc, run, portraitUrl } from './api.js?v=2';
+import { sb, rpc, run, portraitUrl } from './api.js?v=3';
 export const S = { account: null, me: null, perms: [], owner: false, ranks: [], departments: [], people: [], pdeps: [], settings: {}, branding: { name: 'Medical Department', short: 'Medical Department', motto: 'Sanatio et Cura', tagline: '' }, prefs: {} };
 export const can = (k) => S.owner || S.perms.includes(k);
 export const canAny = (...ks) => ks.some(can);

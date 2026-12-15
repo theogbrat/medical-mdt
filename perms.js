@@ -2,10 +2,10 @@
 export const ACTIONS = [['view', 'View'], ['create', 'Create'], ['edit', 'Edit'], ['approve', 'Approve'], ['archive', 'Archive'], ['admin', 'Administer']];
 // [key, label, what it governs in the live phases]
 export const RESOURCES = [
-  ['patients', 'Patient records', 'Later phase.'],
-  ['confidential', 'Confidential records', 'Later phase.'],
-  ['dispatch', 'Emergency dispatch', 'Later phase.'],
-  ['wards', 'Hospital admissions and wards', 'Later phase.'],
+  ['patients', 'Patient records', 'view: see patients and their records. create: register patients. edit: edit details and write reports. archive: archive and restore records.'],
+  ['confidential', 'Confidential records', 'view: read confidential notes (each reading is audited). create: add confidential notes.'],
+  ['dispatch', 'Emergency dispatch', 'view: see calls. create: log calls. edit: take, hand back and close calls. admin: close or release anyone\'s call.'],
+  ['wards', 'Hospital admissions and wards', 'view: see wards and beds. edit: admit and discharge. admin: create and edit wards.'],
   ['pharmacy', 'Pharmaceutical inventory', 'Later phase.'],
   ['potions', 'Potion approvals', 'Later phase.'],
   ['research', 'Research projects', 'Later phase.'],
@@ -24,5 +24,5 @@ export const RESOURCES = [
   ['departments', 'Departments', 'admin: create and edit departments.'],
   ['users', 'User accounts', 'view: see accounts. admin: suspend, revoke and reinstate accounts.'],
 ];
-export const LIVE = new Set(['staff', 'recruitment', 'promotions', 'discipline', 'training', 'announcements', 'audit', 'settings', 'ranks', 'departments', 'users']);
+export const LIVE = new Set(['patients', 'confidential', 'dispatch', 'wards', 'staff', 'recruitment', 'promotions', 'discipline', 'training', 'announcements', 'audit', 'settings', 'ranks', 'departments', 'users']);
 export const permLabel = (k) => { const [r, a] = k.split('.'); const R = RESOURCES.find((x) => x[0] === r); const A = ACTIONS.find((x) => x[0] === a); return `${R ? R[1] : r}: ${A ? A[1] : a}`; };

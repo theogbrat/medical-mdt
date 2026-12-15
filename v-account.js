@@ -1,8 +1,8 @@
-import { sb, rpc, run } from './api.js?v=2';
-import { S, can, savePrefs, rankById } from './state.js?v=2';
-import { esc, $, $$, toast, modal } from './ui.js?v=2';
-import { refresh, route } from './bus.js?v=2';
-import { friendly } from './api.js?v=2';
+import { sb, rpc, run } from './api.js?v=3';
+import { S, can, savePrefs, rankById } from './state.js?v=3';
+import { esc, $, $$, toast, modal } from './ui.js?v=3';
+import { refresh, route } from './bus.js?v=3';
+import { friendly } from './api.js?v=3';
 
 export async function viewAccount() {
   const { data: fs } = await sb.auth.mfa.listFactors(); const factor = fs && fs.totp && fs.totp.find((f) => f.status === 'verified');

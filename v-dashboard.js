@@ -1,10 +1,10 @@
-import { sb, rpc, run } from './api.js?v=2';
-import { S, can, rankById, deptsOf, person, portrait } from './state.js?v=2';
-import { esc, $, $$, nl2br, fmtDur, ago, fmtDT, avatar, toast, modal, closeAllDialogs, emptyArt, safeColor, flourish } from './ui.js?v=2';
-import { track, route, refresh } from './bus.js?v=2';
-import { savePrefs } from './state.js?v=2';
+import { sb, rpc, run } from './api.js?v=3';
+import { S, can, rankById, deptsOf, person, portrait } from './state.js?v=3';
+import { esc, $, $$, nl2br, fmtDur, ago, fmtDT, avatar, toast, modal, closeAllDialogs, emptyArt, safeColor, flourish } from './ui.js?v=3';
+import { track, route, refresh } from './bus.js?v=3';
+import { savePrefs } from './state.js?v=3';
 
-const WIDGETS = [['duty', 'Duty and clock'], ['onduty', 'Personnel on duty'], ['announce', 'Announcements'], ['approvals', 'Pending approvals'], ['activity', 'Recent activity'], ['actions', 'Quick actions']];
+const WIDGETS = [['duty', 'Duty and clock'], ['onduty', 'Personnel on duty'], ['announce', 'Announcements'], ['approvals', 'Pending approvals'], ['activity', 'Recent activity'], ['calls', 'Emergency calls'], ['actions', 'Quick actions']];
 const PUBLIC_KINDS = ['recruitment', 'promotion', 'demotion', 'transfer', 'commendation', 'qualification'];
 const KIND = { recruitment: 'joined', promotion: 'was promoted', demotion: 'changed rank', transfer: 'was assigned', commendation: 'was commended', qualification: 'earned a qualification' };
 
@@ -21,6 +21,7 @@ export async function viewDashboard() {
     run(sb.from('duty_sessions').select('*').eq('personnel_id', me.id).order('started_at', { ascending: false }).limit(50)),
   ]);
   const session = open[0] || null, readSet = new Set(reads.map((r) => r.announcement_id));
+  const calls = can('dispatch.view') ? await run(sb.from('dispatch_calls').select('*').eq('status', 'open').order('created_at')) : [];
   let pending = 0; if (can('recruitment.approve') && can('users.view')) pending = (await run(sb.from('accounts').select('id').eq('status', 'pending'))).length;
   const weekMs = mine.filter((s) => new Date(s.started_at) > Date.now() - 7 * 864e5).reduce((a, s) => a + ((s.ended_at ? new Date(s.ended_at) : new Date()) - new Date(s.started_at)), 0);
   const rank = rankById(me.rank_id), depts = deptsOf(me.id);
@@ -53,6 +54,7 @@ export async function viewDashboard() {
   const actW = `<section class="card" data-w="activity"><h2><span class="ico">📖</span>Recent activity</h2>
     ${hist.length ? `<ul class="timeline">${hist.map((h) => { const p = person(h.personnel_id); return `<li><b>${p ? `<a href="#/personnel/${p.id}">${esc(p.character_name)}</a>` : 'Someone'}</b> ${esc(KIND[h.kind] || h.kind)}${h.to_rank && rankById(h.to_rank) ? ` (${esc(rankById(h.to_rank).name)})` : ''}<br><small>${esc(ago(h.created_at))}</small></li>`; }).join('')}</ul>` : `<div class="empty">${emptyArt()}Nothing recorded yet.</div>`}</section>`;
 
+  const callW = can('dispatch.view') ? `<section class="card" data-w="calls"><h2><span class="ico">🚨</span>Emergency calls <span class="pill ${calls.length ? 'bad' : ''}">${calls.length}</span></h2>${calls.length ? calls.slice(0, 5).map((c) => `<p style="margin:.3rem 0"><span class="pill ${c.urgency === 'critical' || c.urgency === 'high' ? 'bad' : 'warn'}">${esc(c.urgency)}</span> <b>${esc(c.location)}</b> <small class="muted">${esc(ago(c.created_at))}</small></p>`).join('') : '<p class="muted">No calls waiting.</p>'}<a href="#/dispatch">Open the call board →</a></section>` : '';
   const quick = [];
   if (can('announcements.create')) quick.push(['#/announcements', '📜 Post an announcement']);
   if (can('recruitment.create')) quick.push(['#/admin/invitations', '✉️ Invite staff']);
@@ -61,10 +63,10 @@ export async function viewDashboard() {
   if (can('audit.view')) quick.push(['#/admin/audit', '🔒 Audit ledger']);
   const qW = quick.length ? `<section class="card" data-w="actions"><h2><span class="ico">⚡</span>Quick actions</h2><div class="stack">${quick.map(([h, l]) => `<a class="btn ghost" href="${h}">${l}</a>`).join('')}</div></section>` : '';
 
-  const map = { duty: dutyW, onduty: ondutyW, announce: annW, approvals: apprW, activity: actW, actions: qW };
+  const map = { duty: dutyW, onduty: ondutyW, announce: annW, approvals: apprW, activity: actW, actions: qW, calls: callW };
   const col = (ids) => ids.filter((i) => !hidden.has(i)).map((i) => map[i]).join('');
   return { html: `${welcome}<div class="row between" style="margin-bottom:.6rem"><span></span><button class="btn ghost sm" id="custom">Customise dashboard</button></div>
-    <div class="cols"><div>${col(['announce', 'onduty', 'activity'])}</div><div>${col(['duty', 'approvals', 'actions'])}</div></div>`,
+    <div class="cols"><div>${col(['announce', 'onduty', 'activity'])}</div><div>${col(['duty', 'calls', 'approvals', 'actions'])}</div></div>`,
   after(el) {
     const timer = $('#dutytimer', el);
     if (timer) track(setInterval(() => { timer.textContent = fmtDur(Date.now() - new Date(timer.dataset.start)); }, 1000));
